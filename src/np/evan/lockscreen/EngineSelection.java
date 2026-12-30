@@ -3,8 +3,8 @@ import java.io.IOException;
 /** Realme's native lock-screen selection; never changes device credentials. */
 public final class EngineSelection {
  public interface Commands {String run(String... args)throws Exception;}
- public static final String PKG_KEY="oplus_customize_unlock_change_pkg",CLASS_KEY="oplus_customize_unlock_change_class";
- public static final String ENGINE="com.oplus.uiengine",ENGINE_CLASS=ENGINE+".ctrl.EngineKeyguardCtrl";
+ public static final String PKG_KEY="oppo_unlock_change_pkg",CLASS_KEY="oppo_unlock_change_class";
+ public static final String ENGINE="com.color.uiengine",ENGINE_CLASS=ENGINE+".ctrl.EngineKeyguardCtrl";
  public static final String DEFAULT="com.android.systemui",DEFAULT_CLASS=DEFAULT+".keyguard.KeyguardService";
  public interface Pause {void waitMillis(long millis)throws Exception;}
  private final Commands commands;
