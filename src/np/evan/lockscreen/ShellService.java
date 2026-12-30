@@ -171,14 +171,14 @@ public final class ShellService extends Binder {
  private String themeStore;
  synchronized String themeStore()throws Exception{
   if(themeStore!=null)return themeStore;
-  for(String pkg:THEME_STORES)if(command("/system/bin/pm","path",pkg).startsWith("package:"))return themeStore=pkg;
+    for(String pkg:THEME_STORES)try{if(command("/system/bin/pm","path",pkg).startsWith("package:"))return themeStore=pkg;}catch(IOException ignored){}
   throw new IOException("Theme Store was not found (looked for "+String.join(", ",THEME_STORES)+")");
  }
  private String diagnostics()throws Exception{
   StringBuilder out=new StringBuilder("Theme Store package: ");try{out.append(themeStore());}catch(Exception e){out.append(e.getMessage());}out.append("\nSelected lock-screen package: ").append(command("/system/bin/settings","get","system",EngineSelection.PKG_KEY)).append("\nSelected class: ").append(command("/system/bin/settings","get","system",EngineSelection.CLASS_KEY));
   out.append("\n\nKeyguard services:\n").append(command("/system/bin/cmd","package","query-services","--components","-a","oplus.intent.action.keyguard"));
   String packages=command("/system/bin/pm","list","packages");out.append("\n\nPossible AI / photo packages (not confirmed APIs):\n");int count=0;
-  for(String pkg:THEME_STORES)try{if(command("/system/bin/pm","path",pkg).startsWith("package:"))return themeStore=pkg;}catch(IOException ignored){}
+    for(String line:packages.split("\n")){String lower=line.toLowerCase(Locale.US);if(lower.contains("gallery")||lower.contains("photos")||lower.contains("segment")||lower.contains("vision")||lower.contains("intelligence")||lower.contains(".ai")||lower.contains(".gms")||lower.contains("google.android.as")){out.append(line).append('\n');if(++count>=40)break;}}
   return out.toString();
  }
  private String command(String... args)throws Exception{
