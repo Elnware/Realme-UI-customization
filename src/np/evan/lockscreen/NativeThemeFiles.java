@@ -12,7 +12,7 @@ import org.w3c.dom.*;
 public final class NativeThemeFiles {
  public static final int LIMIT=64*1024*1024,FILES=4096;
  public static final String SYSTEMUI="com.android.systemui";
- private static final Set<String> RETAIN=new HashSet<>(Arrays.asList("applying","video","ring","store","audio","config"));
+ private static final Set<String> RETAIN=new HashSet<>(Arrays.asList("applying","video","ring","store","audio","config","10","11"));
  public static void path(String p)throws IOException{if(p==null||p.isEmpty()||p.startsWith("/")||p.contains("\\")||Arrays.asList(p.split("/",-1)).contains("..")||Arrays.asList(p.split("/",-1)).contains("")||p.indexOf('\0')>=0)throw new IOException("Invalid native resource path");}
  public static byte[] read(File f)throws IOException{if(Files.isSymbolicLink(f.toPath())||!f.isFile()||f.length()>LIMIT)throw new IOException("Unreadable or oversized theme file: "+f.getName());try(InputStream in=new FileInputStream(f)){return bytes(in,LIMIT);}}
  private static byte[] bytes(InputStream in,int max)throws IOException{ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1){if(out.size()+n>max)throw new IOException("Theme data exceeds the supported size");out.write(b,0,n);}return out.toByteArray();}
