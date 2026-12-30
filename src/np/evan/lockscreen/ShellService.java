@@ -135,8 +135,7 @@ public final class ShellService extends Binder {
   // clock (for icon-only applies), and other current native theme resources.
   NativeThemeFiles.preserveExport(file,new File("/data/theme"));
   if(!iconsOnly){
-   String services=command("/system/bin/cmd","package","query-services","--components","-a","oplus.intent.action.keyguard","-p",EngineSelection.ENGINE);
-   if(!services.contains("EngineKeyguardCtrl"))throw new IOException("The tested Realme lock-screen engine was not found");
+   if(!command("/system/bin/pm","path",EngineSelection.ENGINE).startsWith("package:"))throw new IOException("Lock-screen engine not found");
    selection.probe();
   }
   // am returning means accepted, not applied. Wait for Theme Store's asynchronous callback.
@@ -179,7 +178,7 @@ public final class ShellService extends Binder {
   StringBuilder out=new StringBuilder("Theme Store package: ");try{out.append(themeStore());}catch(Exception e){out.append(e.getMessage());}out.append("\nSelected lock-screen package: ").append(command("/system/bin/settings","get","system",EngineSelection.PKG_KEY)).append("\nSelected class: ").append(command("/system/bin/settings","get","system",EngineSelection.CLASS_KEY));
   out.append("\n\nKeyguard services:\n").append(command("/system/bin/cmd","package","query-services","--components","-a","oplus.intent.action.keyguard"));
   String packages=command("/system/bin/pm","list","packages");out.append("\n\nPossible AI / photo packages (not confirmed APIs):\n");int count=0;
-  for(String line:packages.split("\n")){String lower=line.toLowerCase(Locale.US);if(lower.contains("gallery")||lower.contains("photos")||lower.contains("segment")||lower.contains("vision")||lower.contains("intelligence")||lower.contains(".ai")||lower.contains(".gms")||lower.contains("google.android.as")){out.append(line).append('\n');if(++count>=40)break;}}
+  for(String pkg:THEME_STORES)try{if(command("/system/bin/pm","path",pkg).startsWith("package:"))return themeStore=pkg;}catch(IOException ignored){}
   return out.toString();
  }
  private String command(String... args)throws Exception{
