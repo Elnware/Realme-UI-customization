@@ -135,8 +135,7 @@ public final class ShellService extends Binder {
   // clock (for icon-only applies), and other current native theme resources.
   NativeThemeFiles.preserveExport(file,new File("/data/theme"));
   if(!iconsOnly){
-   String services=command("/system/bin/cmd","package","query-services","--components","-a","oplus.intent.action.keyguard","-p",EngineSelection.ENGINE);
-   if(!services.contains("EngineKeyguardCtrl"))throw new IOException("The tested Realme lock-screen engine was not found");
+   if(!command("/system/bin/pm","path",EngineSelection.ENGINE).startsWith("package:"))throw new IOException("Lock-screen engine not found");
    selection.probe();
   }
   // am returning means accepted, not applied. Wait for Theme Store's asynchronous callback.
@@ -172,7 +171,7 @@ public final class ShellService extends Binder {
  private String themeStore;
  synchronized String themeStore()throws Exception{
   if(themeStore!=null)return themeStore;
-  for(String pkg:THEME_STORES)if(command("/system/bin/pm","path",pkg).startsWith("package:"))return themeStore=pkg;
+    for(String pkg:THEME_STORES)try{if(command("/system/bin/pm","path",pkg).startsWith("package:"))return themeStore=pkg;}catch(IOException ignored){}
   throw new IOException("Theme Store was not found (looked for "+String.join(", ",THEME_STORES)+")");
  }
  private String diagnostics()throws Exception{
